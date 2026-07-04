@@ -1,4 +1,4 @@
-# 🏥 Harmony Care Medical Centre – Smart Clinic Management System
+#  Harmony Care Medical Centre – Smart Clinic Management System
 
 A full-stack Smart Clinic Queue Management System developed using **Python (Flask)** to simplify patient appointments, queue management, doctor consultations, and pharmacy workflows through a centralized digital platform.
 
