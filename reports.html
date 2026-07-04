@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Reports & Analytics{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">
+  <i class="bi bi-bar-chart-line"></i>
+  Reports & Analytics
+</h3>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card bg-grad-blue text-center">
+      <div class="token-badge">{{ today_total }}</div>
+      <small>Today's Patients</small>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="stat-card bg-grad-green text-center">
+      <div class="token-badge">{{ week_total }}</div>
+      <small>Last 7 Days</small>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="stat-card bg-grad-orange text-center">
+      <div class="token-badge">{{ month_total }}</div>
+      <small>Last 30 Days</small>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="stat-card bg-grad-red text-center">
+      <div class="token-badge">{{ emergency_count }}</div>
+      <small>Emergency Cases Today</small>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card p-3 mb-3">
+      <h6>Average Waiting Time Today</h6>
+      <p class="fs-3 fw-bold mb-0">
+        {{ avg_wait if avg_wait is not none else 'N/A' }} min
+      </p>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card p-3 mb-3">
+      <h6>Doctor Performance Today</h6>
+
+      <ul class="list-group list-group-flush">
+        {% for name, count in doctor_stats %}
+        <li class="list-group-item d-flex justify-content-between">
+          {{ name }}
+          <span class="badge bg-primary">{{ count }}</span>
+        </li>
+        {% else %}
+        <li class="list-group-item text-muted">
+          No data yet.
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Attended Patients List -->
+<div class="card p-3 mt-4">
+  <h5 class="fw-bold mb-3">
+    <i class="bi bi-people-fill me-2"></i>
+    Attended Patients List
+  </h5>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Token</th>
+          <th>Patient</th>
+
+          {% if current_user.role != 'doctor' %}
+          <th>Doctor</th>
+          {% endif %}
+
+          <th>Symptom</th>
+          <th>Diagnosis</th>
+          <th>Completed At</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for t in attended_patients %}
+        <tr>
+          <td class="fw-semibold">
+            #{{ t.token_number }}
+          </td>
+
+          <td>
+            {{ t.patient_name or (t.patient.name if t.patient else 'Patient') }}
+          </td>
+
+          {% if current_user.role != 'doctor' %}
+          <td>
+            Dr. {{ t.doctor.name if t.doctor else 'Unknown' }}
+          </td>
+          {% endif %}
+
+          <td>
+            {{ t.symptom or '—' }}
+          </td>
+
+          <td>
+            {{ t.prescription.diagnosis if t.prescription else '—' }}
+          </td>
+
+          <td>
+            {{ t.completed_at.strftime('%d-%m-%Y %I:%M %p') if t.completed_at else '—' }}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="{% if current_user.role != 'doctor' %}6{% else %}5{% endif %}"
+              class="text-center text-muted py-3">
+            No attended patients found.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

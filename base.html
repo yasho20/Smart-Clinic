@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Smart Clinic{% endblock %}</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+
+  <style>
+    .clinic-topbar {
+      min-height: 64px;
+    }
+
+    .clinic-menu-btn {
+      border: 1px solid rgba(255,255,255,.45);
+      color: #fff;
+      background: transparent;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 1.2rem;
+    }
+
+    .clinic-menu-btn:hover {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+    }
+
+    .clinic-logout-btn {
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .clinic-brand-text {
+      font-weight: 800;
+      color: #fff;
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+
+    .clinic-user-mini {
+      font-size: .82rem;
+      color: rgba(255,255,255,.9);
+    }
+
+    @media (max-width: 576px) {
+      .clinic-user-mini {
+        display: none;
+      }
+
+      .clinic-brand-text {
+        font-size: .95rem;
+      }
+
+      .clinic-logout-btn span {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+
+
+<body>
+
+{% if current_user.is_authenticated %}
+<nav class="navbar navbar-dark clinic-navbar clinic-topbar">
+  <div class="container-fluid d-flex align-items-center">
+
+    <!-- Left: Hamburger + Brand -->
+    <div class="d-flex align-items-center gap-2">
+      <button class="clinic-menu-btn" type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#navMenu"
+              aria-controls="navMenu"
+              aria-expanded="false"
+              aria-label="Toggle navigation">
+        <i class="bi bi-list"></i>
+      </button>
+
+      <a class="clinic-brand-text" href="{{ url_for('index') }}">
+        <i class="bi bi-heart-pulse-fill me-1"></i> Harmony Care Medical Centre
+      </a>
+    </div>
+
+    <!-- Right: User + Logout -->
+<div class="ms-auto d-flex align-items-center gap-2">
+  <span class="clinic-user-mini">
+    <i class="bi bi-person-circle me-1"></i>{{ current_user.name }}
+  </span>
+
+  <span class="badge bg-info text-dark d-none d-md-inline">
+    {{ current_user.role }}
+  </span>
+
+  <a href="{{ url_for('logout') }}"
+     class="btn btn-outline-light btn-sm clinic-logout-btn">
+    <i class="bi bi-box-arrow-right"></i>
+    <span class="d-none d-sm-inline ms-1">
+      Logout
+    </span>
+  </a>
+</div>
+
+  </div>
+
+  <!-- Collapsed menu below navbar -->
+  <div class="container-fluid">
+    <div class="collapse w-100 mt-2" id="navMenu">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('dashboard') }}">
+            <i class="bi bi-grid-1x2 me-1"></i> Dashboard
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('live_queue') }}">
+            <i class="bi bi-broadcast me-1"></i> Live Queue
+          </a>
+        </li>
+
+        {% if current_user.role in ['admin','doctor','receptionist'] %}
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('reports') }}">
+            <i class="bi bi-bar-chart-line me-1"></i> Reports
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+{% endif %}
+
+<div class="container mt-4 mb-5">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+{% block scripts %}{% endblock %}
+{% if current_user.is_authenticated %}
+<button id="voiceBtn" class="voice-btn" title="Voice Assistant">
+  <i class="bi bi-mic-fill"></i>
+</button>
+
+<style>
+.voice-btn {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: none;
+  background: #0d6efd;
+  color: white;
+  font-size: 1.5rem;
+  box-shadow: 0 10px 25px rgba(0,0,0,.25);
+  z-index: 9999;
+}
+.voice-btn.listening {
+  background: #dc3545;
+}
+</style>
+
+<script>
+const voiceBtn = document.getElementById("voiceBtn");
+
+function speak(text) {
+  window.speechSynthesis.cancel();
+
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.lang = "en-US";
+  msg.rate = 0.9;
+  msg.pitch = 1;
+
+  window.speechSynthesis.speak(msg);
+}
+
+if ("webkitSpeechRecognition" in window) {
+  const recognition = new webkitSpeechRecognition();
+
+  recognition.lang = "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  voiceBtn.addEventListener("click", () => {
+    voiceBtn.classList.add("listening");
+
+    voiceBtn.innerHTML = `
+      <i class="bi bi-mic-fill"></i>
+      <small style="font-size:.55rem;display:block;">Listening</small>
+    `;
+
+    speak("Listening");
+
+    setTimeout(() => {
+      recognition.start();
+    }, 800);
+  });
+
+  recognition.onresult = function (event) {
+    const command = event.results[0][0].transcript.toLowerCase().trim();
+    voiceBtn.classList.remove("listening");
+
+    if (command.includes("dashboard")) {
+      speak("Opening dashboard.");
+      setTimeout(() => window.location.href = "{{ url_for('dashboard') }}", 1500);
+
+    } else if (command.includes("live queue") || command.includes("queue")) {
+      speak("Opening live queue.");
+      setTimeout(() => window.location.href = "{{ url_for('live_queue') }}", 1500);
+
+    } else if (command.includes("book token") || command.includes("token")) {
+      {% if current_user.role == 'patient' %}
+        speak("Opening token booking page.");
+        setTimeout(() => window.location.href = "{{ url_for('book_token') }}", 1500);
+      {% else %}
+        speak("Token booking is available only for patients.");
+      {% endif %}
+
+    } else if (command.includes("reports") || command.includes("report")) {
+      {% if current_user.role in ['admin', 'doctor', 'receptionist'] %}
+        speak("Opening reports page.");
+        setTimeout(() => window.location.href = "{{ url_for('reports') }}", 1500);
+      {% else %}
+        speak("Reports are available only for doctors, receptionists and administrators.");
+      {% endif %}
+
+    } else if (command.includes("logout") || command.includes("log out")) {
+      speak("Logging out.");
+      setTimeout(() => window.location.href = "{{ url_for('logout') }}", 1500);
+
+    } else {
+      speak("Sorry, I did not understand. Please try again.");
+    }
+  };
+
+  recognition.onerror = function () {
+    voiceBtn.classList.remove("listening");
+    speak("Sorry, I could not hear you clearly. Please try again.");
+  };
+
+  recognition.onend = function () {
+    voiceBtn.classList.remove("listening");
+    voiceBtn.innerHTML = `<i class="bi bi-mic-fill"></i>`;
+  };
+
+} else {
+  voiceBtn.addEventListener("click", () => {
+    speak("Voice assistant is not supported in this browser. Please use Google Chrome.");
+  });
+}
+</script>
+
+
+{% endif %}
+</body>
+</html>

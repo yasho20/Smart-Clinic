@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard{% endblock %}
+{% block content %}
+
+<!-- Emergency pop-up (shown when socketio emits emergency_alert) -->
+<div id="emergencyOverlay" class="clinic-popup-overlay" style="display:none">
+  <div class="clinic-popup emergency-popup">
+    <div class="clinic-popup-icon">🚨</div>
+    <h5 class="fw-bold text-danger mb-2">Emergency Patient Alert</h5>
+    <p id="emergencyMsg" class="text-muted mb-3" style="font-size:.9rem"></p>
+    <p class="mb-3" style="font-size:.85rem;color:var(--text-mid)">Waiting times may be temporarily affected. We appreciate your patience.</p>
+    <button class="btn btn-danger w-100" onclick="dismissPopup('emergencyOverlay')">Understood</button>
+  </div>
+</div>
+
+<!-- Doctor unavailable popup -->
+<div id="doctorUnavailableOverlay"
+     class="clinic-popup-overlay"
+     style="display:none">
+
+  <div class="clinic-popup">
+    <div class="clinic-popup-icon" style="color:#f39c12;">
+      ⚠️
+    </div>
+
+    <h5 class="fw-bold text-warning mb-2">
+      Doctor Unavailable
+    </h5>
+
+    <p id="doctorUnavailableMsg"
+       class="text-muted mb-3"
+       style="font-size:.9rem">
+    </p>
+
+    <button
+      class="btn btn-warning w-100"
+      onclick="dismissPopup('doctorUnavailableOverlay')">
+      Understood
+    </button>
+  </div>
+</div>
+
+<!-- Next-patient reminder pop-up (red) -->
+<div id="reminderOverlay" class="clinic-popup-overlay" style="display:none">
+  <div class="clinic-popup reminder-popup">
+    <div class="clinic-popup-icon" style="color:var(--danger)">🔔</div>
+    <h5 class="fw-bold text-danger mb-2">You're Next!</h5>
+    <p class="text-muted mb-3" style="font-size:.9rem">
+      Please proceed to the doctor's consultation room now.<br>
+      <strong>Token #{{ token.token_number if token else '' }}</strong> — your turn is coming up immediately.
+    </p>
+    <button class="btn btn-danger w-100" onclick="dismissPopup('reminderOverlay')">I'm on my way</button>
+  </div>
+</div>
+
+<!-- Header -->
+<div class="d-flex align-items-center gap-3 mb-4">
+  <div style="width:48px;height:48px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--primary)">
+    <i class="bi bi-person-heart"></i>
+  </div>
+  <div>
+    <h4 class="mb-0 fw-bold">Welcome, {{ current_user.name }}</h4>
+    <span class="text-muted" style="font-size:.85rem"><i class="bi bi-calendar3 me-1"></i>{{ now.strftime('%A, %d %B %Y') if now else '' }}</span>
+  </div>
+</div>
+
+{% if token %}
+<!-- Token status cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card bg-grad-blue text-center">
+      <div class="token-badge">#{{ token.token_number }}</div>
+      <small>Your Token</small>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card bg-grad-green text-center">
+      <div class="token-badge">{{ position }}</div>
+      <small>Queue Position</small>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card bg-grad-orange text-center">
+      <div class="token-badge">{{ before_count }}</div>
+      <small>Patients Before You</small>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card bg-grad-red text-center">
+      <div class="token-badge">{{ wait_minutes }} min</div>
+      <small>Est. Wait Time</small>
+    </div>
+  </div>
+</div>
+
+<div class="alert alert-{% if token.status == 'serving' %}success{% elif token.is_emergency %}danger{% else %}info{% endif %} d-flex align-items-center gap-2 mb-4">
+  <i class="bi bi-{% if token.status == 'serving' %}check-circle-fill{% else %}hourglass-split{% endif %} fs-5"></i>
+  <div>
+    Status: <strong>{{ token.status | capitalize }}</strong>
+    {% if token.is_emergency %}<span class="badge bg-danger ms-2">EMERGENCY</span>{% endif %}
+    {% if token.symptom %}<span class="text-muted ms-2" style="font-size:.85rem">· {{ token.symptom }}</span>{% endif %}
+  </div>
+</div>
+
+{% else %}
+<div class="card p-4 text-center mb-4">
+  <div style="font-size:3rem;margin-bottom:.5rem">🎫</div>
+  <h5 class="fw-semibold mb-1">No Active Token</h5>
+  <p class="text-muted mb-3">You don't have an active token for today.</p>
+  <a href="{{ url_for('book_token') }}" class="btn btn-primary btn-clinic-lg mx-auto" style="max-width:200px">
+    <i class="bi bi-ticket-perforated me-2"></i>Book a Token
+  </a>
+</div>
+{% endif %}
+
+<div class="row g-3">
+  <!-- Notifications -->
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header-clinic"><i class="bi bi-bell-fill me-2"></i>Recent Notifications</div>
+      <ul class="list-group list-group-flush">
+        {% for n in notifications %}
+        <li class="list-group-item d-flex justify-content-between align-items-start py-2">
+          <span style="font-size:.88rem">{{ n.message }}</span>
+          <small class="text-muted ms-2 flex-shrink-0">{{ n.created_at.strftime('%H:%M') }}</small>
+        </li>
+        {% else %}
+        <li class="list-group-item text-muted" style="font-size:.88rem">No notifications yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Visit history -->
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header-clinic"><i class="bi bi-clock-history me-2"></i>Visit History</div>
+      <ul class="list-group list-group-flush">
+        {% for h in history %}
+        <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+          <div>
+            <span class="fw-semibold" style="font-size:.88rem">Token #{{ h.token_number }}</span>
+            <br><small class="text-muted">{{ h.completed_at.strftime('%d %b %Y') }}</small>
+          </div>
+          <a href="{{ url_for('download_prescription', token_id=h.id) }}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+          </a>
+        </li>
+        {% else %}
+        <li class="list-group-item text-muted" style="font-size:.88rem">No past visits.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const socket = io();
+
+function dismissPopup(id) {
+  document.getElementById(id).style.display = 'none';
+}
+
+// Emergency alert from receptionist
+socket.on('emergency_alert', data => {
+  document.getElementById('emergencyMsg').innerText =
+    `Emergency token #${data.token_number} (${data.name}) has been escalated. The queue has been reprioritised.`;
+
+  document.getElementById('emergencyOverlay').style.display = 'flex';
+});
+
+// You're next reminder
+{% if token %}
+socket.on('queue_update', data => {
+  if (!data || !data.queue) return;
+
+  const myToken = {{ token.token_number | tojson }};
+
+  const active = data.queue.filter(t =>
+    t.status === 'waiting' || t.status === 'serving'
+  );
+
+  const myIdx = active.findIndex(t =>
+    Number(t.token_number) === Number(myToken)
+  );
+
+  if (myIdx === 1) {
+    document.getElementById('reminderOverlay').style.display = 'flex';
+  }
+});
+{% endif %}
+
+// Doctor delay notification
+socket.on('doctor_delay', data => {
+  const banner = document.createElement('div');
+  banner.className = 'alert alert-warning alert-dismissible fade show mt-2';
+
+  banner.innerHTML = `
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    Doctor delay updated: +${data.minutes} min. We apologise for the wait.
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  `;
+
+  document.querySelector('.container').prepend(banner);
+});
+
+// Doctor unavailable notification
+socket.on('doctor_unavailable', data => {
+  document.getElementById('doctorUnavailableMsg').innerText =
+    `Dr. ${data.doctor_name} is currently unavailable.\n\nReason: ${data.message}`;
+
+  document.getElementById('doctorUnavailableOverlay').style.display = 'flex';
+});
+
+
+</script>
+{% endblock %}

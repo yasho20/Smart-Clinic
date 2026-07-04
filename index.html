@@ -1,0 +1,371 @@
+{% extends "base.html" %}
+{% block title %}Smart Clinic — Compassionate Care{% endblock %}
+{% block content %}
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+
+#sc-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.35;}
+.sc-page{position:relative;z-index:1;}
+
+/* HERO */
+.sc-hero{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;min-height:92vh;padding:2rem 0;}
+@media(max-width:768px){.sc-hero{grid-template-columns:1fr;min-height:auto;gap:2rem;}}
+
+.sc-tag{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#e8f4fd,#e0f5ef);border:1px solid #b3d9f5;color:#1a6ea8;font-size:.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:1.4rem;}
+.sc-tag-dot{width:7px;height:7px;border-radius:50%;background:#0e8c6e;animation:sc-blink 1.2s infinite;}
+@keyframes sc-blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.sc-hero-left h1{font-size:clamp(2.4rem,4.5vw,3.8rem);font-weight:900;line-height:1.08;color:#0a3d62;margin-bottom:1.2rem;}
+.sc-hero-left h1 span{background:linear-gradient(135deg,#1a6ea8,#0e8c6e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sc-hero-left p{color:#718096;font-size:1rem;line-height:1.7;margin-bottom:2rem;max-width:420px;}
+
+.sc-cta{display:inline-flex;align-items:center;gap:10px;padding:.95rem 2.2rem;border-radius:50px;background:linear-gradient(135deg,#1a6ea8,#0e8c6e);color:white;font-weight:700;font-size:1rem;text-decoration:none;box-shadow:0 6px 24px rgba(26,110,168,.35);transition:transform .2s,box-shadow .2s;}
+.sc-cta:hover{transform:translateY(-3px);box-shadow:0 10px 32px rgba(26,110,168,.45);color:white;}
+
+.sc-trust{display:flex;gap:2rem;margin-top:2.2rem;flex-wrap:wrap;}
+.sc-trust-item{display:flex;align-items:center;gap:8px;}
+.sc-trust-item strong{font-size:1.15rem;font-weight:800;color:#0a3d62;}
+.sc-trust-item span{font-size:.72rem;color:#718096;font-weight:600;line-height:1.3;}
+
+
+/* ROLES */
+.sc-roles-title{text-align:center;margin-bottom:2rem;}
+.sc-roles-title h2{font-size:1.7rem;font-weight:800;color:#0a3d62;margin-bottom:.3rem;}
+.sc-roles-title p{color:#718096;font-size:.9rem;}
+
+.sc-roles{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-bottom:4rem;}
+@media(max-width:900px){.sc-roles{grid-template-columns:1fr 1fr;}}
+@media(max-width:500px){.sc-roles{grid-template-columns:1fr;}}
+
+.sc-role{border-radius:20px;padding:1.8rem 1.4rem;text-align:center;border:2px solid transparent;cursor:pointer;transition:transform .25s,box-shadow .25s,border-color .25s;text-decoration:none;display:block;background:white;box-shadow:0 2px 12px rgba(0,0,0,.06);}
+.sc-role:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(0,0,0,.1);text-decoration:none;}
+.sc-role-icon{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin:0 auto 1rem;}
+.sc-role h6{font-weight:800;font-size:.95rem;margin-bottom:.3rem;}
+.sc-role p{font-size:.75rem;color:#718096;margin:0 0 1rem;}
+.sc-role-tag{display:inline-block;font-size:.68rem;font-weight:700;padding:4px 12px;border-radius:20px;}
+
+.sc-r-patient .sc-role-icon{background:#dbeafe;color:#1d4ed8;}.sc-r-patient h6{color:#1e40af;}.sc-r-patient .sc-role-tag{background:#dbeafe;color:#1d4ed8;}.sc-r-patient:hover{border-color:#93c5fd;}
+.sc-r-staff .sc-role-icon{background:#dcfce7;color:#15803d;}.sc-r-staff h6{color:#166534;}.sc-r-staff .sc-role-tag{background:#dcfce7;color:#15803d;}.sc-r-staff:hover{border-color:#86efac;}
+.sc-r-doctor .sc-role-icon{background:#fed7aa;color:#c2410c;}.sc-r-doctor h6{color:#9a3412;}.sc-r-doctor .sc-role-tag{background:#fed7aa;color:#c2410c;}.sc-r-doctor:hover{border-color:#fdba74;}
+.sc-r-admin .sc-role-icon{background:#fecdd3;color:#e11d48;}.sc-r-admin h6{color:#9f1239;}.sc-r-admin .sc-role-tag{background:#fecdd3;color:#e11d48;}.sc-r-admin:hover{border-color:#fda4af;}
+
+
+/* STATS */
+.sc-band{background:linear-gradient(135deg,#0a3d62,#1a6ea8,#0e8c6e);border-radius:20px;padding:2rem 2.5rem;display:flex;gap:0;flex-wrap:wrap;margin-bottom:4rem;box-shadow:0 8px 32px rgba(26,110,168,.2);}
+.sc-band-item{flex:1;min-width:140px;text-align:center;padding:1rem;position:relative;}
+.sc-band-item:not(:last-child)::after{content:'';position:absolute;right:0;top:20%;height:60%;width:1px;background:rgba(255,255,255,.2);}
+.sc-band-num{font-size:2.2rem;font-weight:900;color:white;line-height:1;}
+.sc-band-lbl{font-size:.72rem;color:rgba(255,255,255,.65);font-weight:600;margin-top:4px;text-transform:uppercase;letter-spacing:1px;}
+
+/* glass card */
+.sc-hero-right{display:flex;justify-content:center;align-items:center;}
+.sc-glass{width:100%;max-width:420px;background:rgba(255,255,255,.75);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:28px;box-shadow:0 20px 60px rgba(26,110,168,.12),0 2px 8px rgba(0,0,0,.06);padding:2.2rem;animation:sc-float 6s ease-in-out infinite;}
+@keyframes sc-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+.sc-glass-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.6rem;}
+.sc-glass-logo{display:flex;align-items:center;gap:10px;}
+.sc-glass-logo-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#1a6ea8,#0e8c6e);display:flex;align-items:center;justify-content:center;color:white;font-size:1.3rem;box-shadow:0 4px 12px rgba(26,110,168,.3);}
+.sc-glass-logo strong{font-weight:800;color:#0a3d62;font-size:1rem;}
+.sc-glass-logo small{display:block;color:#718096;font-size:.7rem;}
+.sc-live{display:flex;align-items:center;gap:6px;background:#f0fdf7;border:1px solid #a7f3d0;border-radius:20px;padding:4px 10px;}
+.sc-live-dot{width:7px;height:7px;border-radius:50%;background:#10b981;animation:sc-blink 1s infinite;}
+.sc-live span{font-size:.68rem;font-weight:700;color:#065f46;}
+
+.sc-tw-wrap{background:linear-gradient(135deg,#f0f7ff,#f0fdf7);border-radius:14px;padding:1.2rem 1.4rem;margin-bottom:1.4rem;border:1px solid #e0f0ff;min-height:72px;display:flex;align-items:center;}
+.sc-tw-text{color:#0a3d62;font-size:.92rem;font-weight:600;line-height:1.5;}
+.sc-cursor{display:inline-block;width:2px;height:1em;background:#1a6ea8;vertical-align:middle;margin-left:2px;animation:sc-blink .8s step-end infinite;}
+
+.sc-queue-preview{margin-bottom:1.4rem;}
+.sc-qp-label{font-size:.7rem;font-weight:700;color:#a0aec0;letter-spacing:1px;text-transform:uppercase;margin-bottom:.6rem;}
+.sc-queue-row{display:flex;align-items:center;gap:10px;padding:.65rem .9rem;border-radius:10px;margin-bottom:.5rem;background:white;border:1px solid #e8f0fe;transition:transform .2s;}
+.sc-queue-row:hover{transform:translateX(4px);}
+.sc-q-num{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;flex-shrink:0;}
+.sc-q-num.now{background:#dcfce7;color:#15803d;}.sc-q-num.next{background:#dbeafe;color:#1d4ed8;}.sc-q-num.wait{background:#f3f4f6;color:#6b7280;}
+.sc-q-info{flex:1;}.sc-q-info strong{display:block;font-size:.82rem;color:#0a3d62;font-weight:700;}.sc-q-info small{font-size:.7rem;color:#718096;}
+.sc-q-badge{font-size:.65rem;font-weight:700;padding:3px 8px;border-radius:8px;}
+.sc-q-badge.now{background:#dcfce7;color:#15803d;}.sc-q-badge.next{background:#dbeafe;color:#1d4ed8;}.sc-q-badge.wait{background:#f3f4f6;color:#6b7280;}
+
+.sc-glass-bottom{background:linear-gradient(135deg,#0a3d62,#1a6ea8);border-radius:14px;padding:1rem 1.2rem;display:flex;align-items:center;justify-content:space-between;}
+.sc-glass-bottom p{color:rgba(255,255,255,.85);font-size:.8rem;margin:0;font-weight:500;}
+.sc-glass-bottom a{background:white;color:#1a6ea8;font-size:.78rem;font-weight:700;padding:6px 14px;border-radius:20px;text-decoration:none;transition:transform .15s;white-space:nowrap;}
+.sc-glass-bottom a:hover{transform:scale(1.04);}
+
+/* FEATURES */
+.sc-features-title{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:1.5rem;}
+.sc-features-title h2{font-size:1.7rem;font-weight:800;color:#0a3d62;}
+.sc-features-title p{color:#718096;font-size:.85rem;text-align:right;max-width:260px;}
+
+.sc-features{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-bottom:4rem;}
+@media(max-width:900px){.sc-features{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.sc-features{grid-template-columns:1fr;}}
+
+.sc-feat{border-radius:18px;padding:1.8rem;position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s;cursor:default;}
+.sc-feat:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(0,0,0,.1);}
+.sc-feat-num{position:absolute;top:1rem;right:1.2rem;font-size:3.5rem;font-weight:900;opacity:.08;line-height:1;color:#0a3d62;}
+.sc-feat-icon{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1rem;}
+.sc-feat h6{font-weight:800;font-size:.95rem;margin-bottom:.4rem;}
+.sc-feat p{font-size:.8rem;line-height:1.6;margin:0;opacity:.75;}
+
+.sc-f1{background:linear-gradient(135deg,#eff6ff,#dbeafe);}.sc-f1 h6{color:#1e40af;}.sc-f1 p{color:#1e3a8a;}.sc-f1 .sc-feat-icon{background:#dbeafe;color:#1d4ed8;}
+.sc-f2{background:linear-gradient(135deg,#f0fdf4,#dcfce7);}.sc-f2 h6{color:#166534;}.sc-f2 p{color:#14532d;}.sc-f2 .sc-feat-icon{background:#bbf7d0;color:#15803d;}
+.sc-f3{background:linear-gradient(135deg,#fff7ed,#fed7aa);}.sc-f3 h6{color:#9a3412;}.sc-f3 p{color:#7c2d12;}.sc-f3 .sc-feat-icon{background:#fed7aa;color:#c2410c;}
+.sc-f4{background:linear-gradient(135deg,#fdf4ff,#f3e8ff);}.sc-f4 h6{color:#6b21a8;}.sc-f4 p{color:#581c87;}.sc-f4 .sc-feat-icon{background:#e9d5ff;color:#7c3aed;}
+.sc-f5{background:linear-gradient(135deg,#fff1f2,#ffe4e6);}.sc-f5 h6{color:#9f1239;}.sc-f5 p{color:#881337;}.sc-f5 .sc-feat-icon{background:#fecdd3;color:#e11d48;}
+.sc-f6{background:linear-gradient(135deg,#f0fdfa,#ccfbf1);}.sc-f6 h6{color:#134e4a;}.sc-f6 p{color:#0f3d3a;}.sc-f6 .sc-feat-icon{background:#99f6e4;color:#0d9488;}
+
+/* FOOTER */
+.sc-footer-strip{background:linear-gradient(135deg,#0a3d62,#0e8c6e);border-radius:20px;padding:1.8rem 2.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;}
+.sc-footer-strip-left h5{color:white;font-weight:800;margin-bottom:.2rem;}
+.sc-footer-strip-left p{color:rgba(255,255,255,.7);font-size:.83rem;margin:0;}
+.sc-footer-contacts{display:flex;gap:2rem;flex-wrap:wrap;}
+.sc-footer-contact{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.85);font-size:.82rem;}
+
+/* fade animation */
+.sc-fade{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease;}
+.sc-fade.visible{opacity:1;transform:translateY(0);}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+.d4{transition-delay:.4s}.d5{transition-delay:.5s}.d6{transition-delay:.6s}
+</style>
+
+<canvas id="sc-canvas"></canvas>
+<div class="sc-page">
+
+<!-- HERO -->
+<div class="sc-hero">
+  <div class="sc-hero-left sc-fade">
+    <div class="sc-tag"><span class="sc-tag-dot"></span>Now accepting patients</div>
+    <h1>Harmony Care Medical Centre</h1>
+    <p>Smart Clinic brings AI-powered queue management, instant digital prescriptions, and real-time tracking — so your time at the clinic is as short as possible.</p>
+    <a href="{{ url_for('login', role='patient') }}" class="sc-cta">
+      <i class="bi bi-person-plus-fill"></i>Get Started
+    </a>
+    <div class="sc-trust">
+      <div class="sc-trust-item"><strong>10k+</strong><span>Patients<br>served</span></div>
+      <div class="sc-trust-item" style="border-left:1px solid #e2e8f0;padding-left:2rem;"><strong>2</strong><span>Expert<br>doctors</span></div>
+      <div class="sc-trust-item" style="border-left:1px solid #e2e8f0;padding-left:2rem;"><strong>Est.</strong><span>2010<br>Chennai</span></div>
+    </div>
+  </div>
+
+  <div class="sc-hero-right sc-fade d2">
+    <div class="sc-glass">
+      <div class="sc-glass-top">
+        <div class="sc-glass-logo">
+          <div class="sc-glass-logo-icon"><i class="bi bi-heart-pulse-fill"></i></div>
+          <div><strong>Harmony Care Medical Centre</strong><small>Smart Clinic · Chennai · Est. 2010</small></div>
+        </div>
+        <div class="sc-live"><span class="sc-live-dot"></span><span>Live</span></div>
+      </div>
+      <div class="sc-tw-wrap">
+        <div class="sc-tw-text" id="sc-tw"><span class="sc-cursor"></span></div>
+      </div>
+      <div class="sc-queue-preview">
+        <div class="sc-qp-label">Today's queue snapshot</div>
+        <div class="sc-queue-row">
+          <div class="sc-q-num now">12</div>
+          <div class="sc-q-info"><strong>Priya R.</strong><small>Serving now</small></div>
+          <span class="sc-q-badge now">Now</span>
+        </div>
+        <div class="sc-queue-row">
+          <div class="sc-q-num next">13</div>
+          <div class="sc-q-info"><strong>Karthik M.</strong><small>~8 min wait</small></div>
+          <span class="sc-q-badge next">Next</span>
+        </div>
+        <div class="sc-queue-row">
+          <div class="sc-q-num wait">14</div>
+          <div class="sc-q-info"><strong>Deepa S.</strong><small>~18 min wait</small></div>
+          <span class="sc-q-badge wait">Waiting</span>
+        </div>
+      </div>
+      <div class="sc-glass-bottom">
+        <p>Join the queue from your phone</p>
+        <a href="{{ url_for('login', role='patient') }}">Sign in →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ROLE CARDS — each routes to its own dedicated login page -->
+<div class="sc-fade">
+  <div class="sc-roles-title">
+    <h2>Who are you?</h2>
+    <p>Click your role to go directly to your login page</p>
+  </div>
+  <div class="sc-roles">
+    <a href="{{ url_for('login', role='patient') }}" class="sc-role sc-r-patient sc-fade d1">
+      <div class="sc-role-icon"><i class="bi bi-person-heart"></i></div>
+      <h6>Patient</h6>
+      <p>Book tokens, track queue, download prescriptions</p>
+      <span class="sc-role-tag">Patient Login →</span>
+    </a>
+    <a href="{{ url_for('login', role='receptionist') }}" class="sc-role sc-r-staff sc-fade d2">
+      <div class="sc-role-icon"><i class="bi bi-people-fill"></i></div>
+      <h6>Receptionist</h6>
+      <p>Manage walk-ins, delays, emergency flags</p>
+      <span class="sc-role-tag">Front Desk Login →</span>
+    </a>
+    <a href="{{ url_for('login', role='doctor') }}" class="sc-role sc-r-doctor sc-fade d3">
+      <div class="sc-role-icon"><i class="bi bi-clipboard2-pulse-fill"></i></div>
+      <h6>Doctor</h6>
+      <p>Call next patient, consult, write prescriptions</p>
+      <span class="sc-role-tag">Doctor Login →</span>
+    </a>
+    <a href="{{ url_for('login', role='admin') }}" class="sc-role sc-r-admin sc-fade d4">
+      <div class="sc-role-icon"><i class="bi bi-shield-lock-fill"></i></div>
+      <h6>Admin</h6>
+      <p>Manage staff accounts and view reports</p>
+      <span class="sc-role-tag">Admin Login →</span>
+    </a>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="sc-band sc-fade mb-5">
+  <div class="sc-band-item"><div class="sc-band-num" data-count="15" data-suffix="+">0</div><div class="sc-band-lbl">Years of service</div></div>
+  <div class="sc-band-item"><div class="sc-band-num" data-count="10" data-suffix="k+">0</div><div class="sc-band-lbl">Patients served</div></div>
+  <div class="sc-band-item"><div class="sc-band-num" data-count="80" data-suffix="+">0</div><div class="sc-band-lbl">Patients per day</div></div>
+  <div class="sc-band-item"><div class="sc-band-num" data-count="2" data-suffix="">0</div><div class="sc-band-lbl">Expert doctors</div></div>
+  <div class="sc-band-item"><div class="sc-band-num" style="font-size:1.1rem;line-height:1.4">8–10 AM<br>6–10 PM</div><div class="sc-band-lbl">Clinic hours</div></div>
+</div>
+
+<!-- FEATURES -->
+<div class="sc-fade">
+  <div class="sc-features-title">
+    <h2>Why Smart Clinic?</h2>
+    <p>Everything built to save your time and improve your care.</p>
+  </div>
+  <div class="sc-features">
+    <div class="sc-feat sc-f1 sc-fade d1"><div class="sc-feat-num">01</div><div class="sc-feat-icon"><i class="bi bi-ticket-perforated-fill"></i></div><h6>Smart Token Booking</h6><p>Book from home or walk in. Tokens are auto-numbered and reset daily.</p></div>
+    <div class="sc-feat sc-f2 sc-fade d2"><div class="sc-feat-num">02</div><div class="sc-feat-icon"><i class="bi bi-broadcast"></i></div><h6>Real-Time Queue</h6><p>Watch your position update live via WebSockets. Know exactly when to head to the clinic.</p></div>
+    <div class="sc-feat sc-f3 sc-fade d3"><div class="sc-feat-num">03</div><div class="sc-feat-icon"><i class="bi bi-cpu-fill"></i></div><h6>AI Wait Prediction</h6><p>Our model learns each doctor's pace and predicts your wait time — more accurate every visit.</p></div>
+    <div class="sc-feat sc-f4 sc-fade d4"><div class="sc-feat-num">04</div><div class="sc-feat-icon"><i class="bi bi-file-earmark-pdf-fill"></i></div><h6>Digital Prescriptions</h6><p>Instant PDF prescriptions. Download anytime from your patient dashboard.</p></div>
+    <div class="sc-feat sc-f5 sc-fade d5"><div class="sc-feat-num">05</div><div class="sc-feat-icon"><i class="bi bi-lightning-charge-fill"></i></div><h6>Emergency Priority</h6><p>Emergency cases get flagged instantly and jump to the front of the queue automatically.</p></div>
+    <div class="sc-feat sc-f6 sc-fade d6"><div class="sc-feat-num">06</div><div class="sc-feat-icon"><i class="bi bi-capsule"></i></div><h6>Pharmacy Tracking</h6><p>Know when your medicines are being prepared, ready, or dispensed — all in real time.</p></div>
+  </div>
+</div>
+
+<!-- MEET OUR DOCTORS -->
+<div class="sc-fade" style="margin-bottom:4rem;">
+  <div class="sc-roles-title">
+    <h2>Meet Our Doctors</h2>
+    <p>Experienced, compassionate, and dedicated to your health</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;max-width:780px;margin:0 auto;">
+
+    <!-- Dr. Arjun Sharma -->
+    <div class="sc-fade d1" style="background:white;border-radius:24px;padding:2rem;text-align:center;box-shadow:0 4px 20px rgba(26,110,168,.1);border:1px solid #e8f0fe;transition:transform .25s,box-shadow .25s;" onmouseover="this.style.transform='translateY(-6px)';this.style.boxShadow='0 16px 40px rgba(26,110,168,.15)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 20px rgba(26,110,168,.1)'">
+      <div style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,#1a6ea8,#0a3d62);display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;font-size:2.5rem;color:white;box-shadow:0 6px 20px rgba(26,110,168,.3);">
+        👨‍⚕️
+      </div>
+      <h5 style="font-weight:800;color:#0a3d62;margin-bottom:.25rem;font-size:1.05rem;">Dr. Arjun Sharma</h5>
+      <div style="display:inline-flex;align-items:center;gap:6px;background:#dbeafe;color:#1d4ed8;font-size:.72rem;font-weight:700;padding:4px 12px;border-radius:20px;margin-bottom:1rem;letter-spacing:.3px;">
+        <i class="bi bi-activity"></i> Neuro Surgeon
+      </div>
+      <p style="font-size:.82rem;color:#718096;line-height:1.6;margin-bottom:1rem;">MBBS, MCh (Neurosurgery) — 12 years of experience in brain and spine surgeries, neurological disorders, and trauma care.</p>
+      <div style="display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;">
+        <div style="text-align:center;">
+          <div style="font-weight:800;color:#0a3d62;font-size:1rem;">12+</div>
+          <div style="font-size:.68rem;color:#718096;font-weight:600;">Years Exp.</div>
+        </div>
+        <div style="width:1px;background:#e2e8f0;"></div>
+        <div style="text-align:center;">
+          <div style="font-weight:800;color:#0a3d62;font-size:1rem;">3k+</div>
+          <div style="font-size:.68rem;color:#718096;font-weight:600;">Patients</div>
+        </div>
+      </div>
+      <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #e8f0fe;font-size:.75rem;color:#718096;">
+        <i class="bi bi-clock me-1" style="color:#1a6ea8;"></i>Mon–Sat: 8–10 AM &amp; 6–10 PM
+      </div>
+    </div>
+
+    <!-- Dr. Priya Sharma -->
+    <div class="sc-fade d2" style="background:white;border-radius:24px;padding:2rem;text-align:center;box-shadow:0 4px 20px rgba(14,140,110,.1);border:1px solid #d1fae5;transition:transform .25s,box-shadow .25s;" onmouseover="this.style.transform='translateY(-6px)';this.style.boxShadow='0 16px 40px rgba(14,140,110,.15)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 20px rgba(14,140,110,.1)'">
+      <div style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,#0e8c6e,#065f46);display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;font-size:2.5rem;color:white;box-shadow:0 6px 20px rgba(14,140,110,.3);">
+        👩‍⚕️
+      </div>
+      <h5 style="font-weight:800;color:#0a3d62;margin-bottom:.25rem;font-size:1.05rem;">Dr. Priya Sharma</h5>
+      <div style="display:inline-flex;align-items:center;gap:6px;background:#d1fae5;color:#065f46;font-size:.72rem;font-weight:700;padding:4px 12px;border-radius:20px;margin-bottom:1rem;letter-spacing:.3px;">
+        <i class="bi bi-heart-pulse-fill"></i> Gynaecologist
+      </div>
+      <p style="font-size:.82rem;color:#718096;line-height:1.6;margin-bottom:1rem;">MBBS, MS (OBG) — 10 years of experience in women's health, prenatal care, and gynaecological treatments.</p>
+      <div style="display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;">
+        <div style="text-align:center;">
+          <div style="font-weight:800;color:#0a3d62;font-size:1rem;">10+</div>
+          <div style="font-size:.68rem;color:#718096;font-weight:600;">Years Exp.</div>
+        </div>
+        <div style="width:1px;background:#e2e8f0;"></div>
+        <div style="text-align:center;">
+          <div style="font-weight:800;color:#0a3d62;font-size:1rem;">7k+</div>
+          <div style="font-size:.68rem;color:#718096;font-weight:600;">Patients</div>
+        </div>
+      </div>
+      <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #d1fae5;font-size:.75rem;color:#718096;">
+        <i class="bi bi-clock me-1" style="color:#0e8c6e;"></i>Mon–Sat: 8–10 AM &amp; 6–10 PM
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="sc-footer-strip sc-fade">
+  <div class="sc-footer-strip-left">
+    <h5><i class="bi bi-heart-pulse-fill me-2"></i>Harmony Care Medical Centre</h5>
+    <p>Ramapuram, Chennai - 600089 · 8–10 AM &amp; 6–10 PM</p>
+  </div>
+  <div class="sc-footer-contacts">
+    <div class="sc-footer-contact"><i class="bi bi-telephone-fill"></i>+91 44 2345 6789</div>
+    <div class="sc-footer-contact"><i class="bi bi-envelope-fill"></i>care@smartclinic.in</div>
+    <div class="sc-footer-contact"><i class="bi bi-geo-alt-fill"></i>Ramapuram, Chennai</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+/* Particles */
+(function(){
+  const c=document.getElementById('sc-canvas'),ctx=c.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<50;i++) pts.push({x:Math.random()*W,y:Math.random()*H,dx:(Math.random()-.5)*.35,dy:(Math.random()-.5)*.35,r:Math.random()*2+1,a:Math.random()*.4+.15,col:Math.random()>.5?'26,110,168':'14,140,110'});
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(${p.col},${p.a})`;ctx.fill();p.x+=p.dx;p.y+=p.dy;if(p.x<0||p.x>W)p.dx*=-1;if(p.y<0||p.y>H)p.dy*=-1;});
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const d=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y);if(d<110){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=`rgba(26,110,168,${.07*(1-d/110)})`;ctx.lineWidth=.5;ctx.stroke();}}
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* Typewriter */
+(function(){
+  const lines=['Book your token from home.','AI predicts your wait time.','Get prescriptions as PDF instantly.','Real-time queue — know before you go.','Emergency? You jump the queue.'];
+  let pi=0,ci=0,del=false,pause=0;
+  const el=document.getElementById('sc-tw');
+  function tick(){
+    if(pause-->0){setTimeout(tick,30);return;}
+    const s=lines[pi];
+    if(!del){ci++;el.innerHTML=s.slice(0,ci)+'<span class="sc-cursor"></span>';if(ci===s.length){del=true;pause=70;}setTimeout(tick,55);}
+    else{ci--;el.innerHTML=s.slice(0,ci)+'<span class="sc-cursor"></span>';if(ci===0){del=false;pi=(pi+1)%lines.length;pause=25;}setTimeout(tick,28);}
+  }
+  tick();
+})();
+
+/* Scroll fade */
+const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('visible');});},{threshold:.1});
+document.querySelectorAll('.sc-fade').forEach(el=>obs.observe(el));
+
+/* Counters */
+const obs2=new IntersectionObserver(e=>{e.forEach(x=>{
+  if(!x.isIntersecting)return;
+  x.target.querySelectorAll('[data-count]').forEach(el=>{
+    const t=+el.dataset.count,s=el.dataset.suffix||'';let c=0;const step=Math.ceil(t/45);
+    const id=setInterval(()=>{c=Math.min(c+step,t);el.textContent=c+s;if(c>=t)clearInterval(id);},35);
+  });obs2.unobserve(x.target);
+});},{threshold:.3});
+document.querySelectorAll('.sc-band').forEach(el=>obs2.observe(el));
+</script>
+{% endblock %}

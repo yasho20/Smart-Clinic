@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% block title %}Receptionist Dashboard{% endblock %}
+{% block content %}
+
+<div class="d-flex align-items-center gap-3 mb-4">
+  <div style="width:48px;height:48px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--primary)">
+    <i class="bi bi-person-badge"></i>
+  </div>
+  <div>
+    <h4 class="mb-0 fw-bold">Receptionist Dashboard</h4>
+    <span class="text-muted" style="font-size:.85rem">Queue management &amp; patient coordination</span>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-5">
+
+    <!-- Doctor Availability -->
+    <div class="card p-3 mb-3" style="border-left:4px solid var(--accent)">
+      <div class="section-title">
+        <i class="bi bi-person-check-fill" style="color:var(--accent)"></i>
+        Doctor Availability
+      </div>
+
+      <p class="text-muted mb-3" style="font-size:.85rem">
+        Manage doctor arrival and delay updates.
+      </p>
+
+      <form method="POST" action="{{ url_for('doctor_arrived') }}" class="mb-3">
+        <select name="doctor_id" class="form-select mb-2" required>
+          <option value="" disabled selected>Select Doctor...</option>
+          {% for d in doctors %}
+          <option value="{{ d.id }}">Dr. {{ d.name }}</option>
+          {% endfor %}
+        </select>
+
+        <button type="submit" class="btn btn-success w-100">
+          <i class="bi bi-check-circle-fill me-2"></i>
+          Mark Doctor as Arrived
+        </button>
+      </form>
+
+      <hr>
+
+      <form method="POST" action="{{ url_for('set_doctor_delay') }}">
+        <select name="doctor_id" class="form-select mb-2" required>
+          <option value="" disabled selected>Select Doctor...</option>
+          {% for d in doctors %}
+          <option value="{{ d.id }}">Dr. {{ d.name }}</option>
+          {% endfor %}
+        </select>
+
+        <div class="input-group mb-2">
+          <input type="number" name="minutes" class="form-control" placeholder="Delay" min="0" required>
+          <span class="input-group-text">min</span>
+        </div>
+
+        <button type="submit" class="btn btn-warning w-100">
+          <i class="bi bi-broadcast me-2"></i>
+          Update Delay & Notify Patients
+        </button>
+      </form>
+    </div>
+
+    <!-- Doctor Left Early -->
+    <div class="card p-3 mb-3" style="border-left:4px solid #dc3545">
+      <div class="section-title">
+        <i class="bi bi-person-x-fill text-danger"></i>
+        Doctor Left Early
+      </div>
+
+      <p class="text-muted mb-3" style="font-size:.85rem">
+        Inform waiting patients if the doctor becomes unavailable.
+      </p>
+
+      <form method="POST" action="{{ url_for('doctor_unavailable') }}">
+        <select name="doctor_id" class="form-select mb-2" required>
+          <option value="" disabled selected>Select Doctor...</option>
+          {% for d in doctors %}
+          <option value="{{ d.id }}">Dr. {{ d.name }}</option>
+          {% endfor %}
+        </select>
+
+        <select name="reason" class="form-select mb-3" required>
+          <option value="" disabled selected>Select Reason...</option>
+          <option value="Emergency case">Emergency case</option>
+          <option value="Illness">Illness</option>
+          <option value="Personal emergency">Personal emergency</option>
+          <option value="Hospital duty">Hospital duty</option>
+          <option value="Doctor had to leave early">Doctor had to leave early</option>
+        </select>
+
+        <button type="submit" class="btn btn-danger w-100">
+          <i class="bi bi-megaphone-fill me-2"></i>
+          Inform Waiting Patients
+        </button>
+      </form>
+    </div>
+
+    <!-- Walk-in -->
+    <div class="card p-3 mb-3">
+      <div class="section-title">
+        <i class="bi bi-person-plus"></i>
+        Add Walk-In Patient
+      </div>
+
+      <form method="POST" action="{{ url_for('add_walkin') }}">
+        <input name="name" class="form-control mb-2" placeholder="Patient full name" required>
+
+        <textarea name="symptom" class="form-control mb-2" rows="2" placeholder="Symptoms / reason for visit"></textarea>
+
+        <select name="doctor_id" class="form-select mb-2" required>
+          <option value="" disabled selected>Select Doctor...</option>
+          {% for d in doctors %}
+          <option value="{{ d.id }}">
+            Dr. {{ d.name }}{% if d.specialization %} - {{ d.specialization }}{% endif %}
+          </option>
+          {% endfor %}
+        </select>
+
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" name="is_emergency" id="emCheck">
+          <label class="form-check-label text-danger fw-semibold" for="emCheck">
+            <i class="bi bi-lightning-fill me-1"></i>
+            Mark as Emergency
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="bi bi-ticket-perforated me-2"></i>
+          Generate Token
+        </button>
+      </form>
+    </div>
+
+  </div>
+
+  <div class="col-md-7">
+    <div class="card p-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="section-title mb-0">
+          <i class="bi bi-list-ol"></i>
+          Today's Queue
+        </div>
+
+        <span class="badge" style="background:var(--primary-light);color:var(--primary-dark)">
+          {{ queue|length }} total
+        </span>
+      </div>
+
+      <div style="max-height:520px;overflow-y:auto">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Symptom</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for t in queue %}
+            <tr class="queue-row {% if t.is_emergency %}emergency{% endif %} {% if t.status=='serving' %}serving{% endif %}">
+              <td class="fw-bold">#{{ t.token_number }}</td>
+
+              <td>
+                {{ t.patient_name or (t.patient.name if t.patient else 'Patient') }}
+                {% if t.is_emergency %}
+                <span class="badge bg-danger ms-1">EMERGENCY</span>
+                {% endif %}
+                {% if t.is_walkin %}
+                <span class="badge bg-secondary ms-1">Walk-in</span>
+                {% endif %}
+              </td>
+
+              <td>
+                {% if t.doctor %}
+                  Dr. {{ t.doctor.name }}
+                {% else %}
+                  <span class="text-muted">Unassigned</span>
+                {% endif %}
+              </td>
+
+              <td class="text-muted" style="font-size:.83rem">
+                {{ (t.symptom[:25] + '…') if t.symptom and t.symptom|length > 25 else (t.symptom or '—') }}
+              </td>
+
+              <td>
+                <span class="badge bg-secondary">{{ t.status }}</span>
+              </td>
+
+              <td>
+                {% if t.status == 'waiting' %}
+                <a href="{{ url_for('skip_token', token_id=t.id) }}"
+                   class="btn btn-sm btn-outline-secondary"
+                   onclick="return confirm('Skip Token #{{ t.token_number }}?')">
+                  <i class="bi bi-skip-forward-fill"></i>
+                </a>
+                {% else %}
+                <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="6" class="text-muted text-center py-3">
+                No tokens today yet.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const socket = io();
+socket.on('queue_update', () => location.reload());
+</script>
+{% endblock %}

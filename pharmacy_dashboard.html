@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Pharmacy Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-4"><i class="bi bi-capsule"></i> Pharmacy Dashboard</h3>
+
+<div class="card p-3">
+  <table class="table table-sm align-middle">
+    <thead><tr><th>Token</th><th>Patient</th><th>Medicines</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for p in prescriptions %}
+      <tr>
+        <td>#{{ p.token.token_number }}</td>
+        <td>{{ p.token.patient_name or p.token.patient.name }}</td>
+        <td><small>{{ p.medicines.replace('\n', ', ') if p.medicines else '-' }}</small></td>
+        <td><span class="badge bg-{{ 'success' if p.pharmacy_status=='dispensed' else ('warning' if p.pharmacy_status=='ready' else 'secondary') }}">{{ p.pharmacy_status }}</span></td>
+        <td>
+          {% if p.pharmacy_status == 'pending' %}
+          <a href="{{ url_for('update_pharmacy_status', presc_id=p.id, status='preparing') }}" class="btn btn-sm btn-outline-primary">Start Preparing</a>
+          {% elif p.pharmacy_status == 'preparing' %}
+          <a href="{{ url_for('update_pharmacy_status', presc_id=p.id, status='ready') }}" class="btn btn-sm btn-outline-warning">Mark Ready</a>
+          {% elif p.pharmacy_status == 'ready' %}
+          <a href="{{ url_for('update_pharmacy_status', presc_id=p.id, status='dispensed') }}" class="btn btn-sm btn-outline-success">Mark Dispensed</a>
+          {% else %}
+          <span class="text-muted small">Done</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="text-muted text-center">No prescriptions today.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,142 @@
+/* ============================================================
+   Smart Clinic — Healthcare Design System v2
+   ============================================================ */
+:root {
+  --primary:       #1a6b8a;
+  --primary-dark:  #0f4a63;
+  --primary-light: #e8f4f8;
+  --accent:        #2ecc8f;
+  --accent-dark:   #1da870;
+  --danger:        #e05252;
+  --danger-light:  #fdf0f0;
+  --warning:       #f39c12;
+  --warning-light: #fef9ec;
+  --success:       #27ae60;
+  --success-light: #eafaf1;
+  --text-dark:     #1e2d3d;
+  --text-mid:      #4a5568;
+  --text-light:    #718096;
+  --border:        #e2e8f0;
+  --bg:            #f0f4f8;
+  --white:         #ffffff;
+  --radius-sm:     8px;
+  --radius-md:     14px;
+  --radius-lg:     22px;
+  --shadow-sm:     0 1px 4px rgba(0,0,0,0.07);
+  --shadow-md:     0 4px 16px rgba(0,0,0,0.10);
+  --shadow-lg:     0 8px 32px rgba(0,0,0,0.14);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{background:var(--bg);font-family:'Segoe UI','Inter',Roboto,sans-serif;color:var(--text-dark);font-size:15px;line-height:1.6}
+a{color:var(--primary);text-decoration:none}
+a:hover{color:var(--primary-dark);text-decoration:underline}
+
+/* ---- Navbar ---- */
+.clinic-navbar{background:linear-gradient(90deg,var(--primary-dark) 0%,var(--primary) 100%);box-shadow:0 2px 12px rgba(15,74,99,.18);padding:.65rem 1.25rem}
+.clinic-navbar .navbar-brand{font-size:1.22rem;font-weight:700;letter-spacing:.3px}
+.clinic-navbar .nav-link{font-weight:500;opacity:.9;transition:opacity .15s}
+.clinic-navbar .nav-link:hover{opacity:1}
+
+/* ---- Cards ---- */
+.card{border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);background:var(--white)}
+.card-header-clinic{background:linear-gradient(90deg,var(--primary-light),#fff);border-bottom:1px solid var(--border);border-radius:var(--radius-md) var(--radius-md) 0 0;padding:.85rem 1.25rem;font-weight:600;color:var(--primary-dark);font-size:.93rem}
+
+/* ---- Stat Cards ---- */
+.stat-card{border-radius:var(--radius-md);padding:1.3rem 1rem;color:#fff;box-shadow:var(--shadow-md);transition:transform .2s}
+.stat-card:hover{transform:translateY(-2px)}
+.bg-grad-blue  {background:linear-gradient(135deg,#2c8eaa,#0f4a63)}
+.bg-grad-green {background:linear-gradient(135deg,#2ecc8f,#1a8a5a)}
+.bg-grad-orange{background:linear-gradient(135deg,#f4a623,#d4750a)}
+.bg-grad-red   {background:linear-gradient(135deg,#e05252,#a92020)}
+.token-badge{font-size:1.7rem;font-weight:800;letter-spacing:-.5px}
+
+/* ---- Buttons ---- */
+.btn{border-radius:var(--radius-sm);font-weight:500;font-size:.88rem;padding:.45rem 1.1rem;transition:all .18s}
+.btn-primary{background:var(--primary);border-color:var(--primary)}
+.btn-primary:hover{background:var(--primary-dark);border-color:var(--primary-dark)}
+.btn-success{background:var(--accent);border-color:var(--accent)}
+.btn-success:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+.btn-clinic-lg{padding:.75rem 2rem;font-size:1rem;border-radius:var(--radius-md)}
+
+/* ---- Tables ---- */
+.table{font-size:.9rem}
+.table thead th{background:var(--primary-light);color:var(--primary-dark);font-weight:600;border-bottom:2px solid var(--primary);font-size:.8rem;text-transform:uppercase;letter-spacing:.4px}
+.table-hover tbody tr:hover{background:var(--primary-light)}
+.queue-row.serving{background:var(--success-light)!important}
+.queue-row.emergency{background:var(--danger-light)!important}
+
+/* ---- Forms ---- */
+.form-control,.form-select{border-radius:var(--radius-sm);border:1.5px solid var(--border);font-size:.9rem;padding:.5rem .85rem;transition:border-color .18s,box-shadow .18s}
+.form-control:focus,.form-select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,107,138,.12)}
+.form-label{font-size:.85rem;font-weight:600;color:var(--text-mid);margin-bottom:.3rem}
+
+/* ---- Alerts ---- */
+.alert{border-radius:var(--radius-sm);border:none;font-size:.9rem}
+.alert-info{background:#e8f4f8;color:#0f4a63}
+.alert-success{background:var(--success-light);color:#1a5c36}
+.alert-warning{background:var(--warning-light);color:#7a4f00}
+.alert-danger{background:var(--danger-light);color:#7a1a1a}
+
+/* ---- Login page ---- */
+.login-page-wrap{min-height:100vh;background:linear-gradient(135deg,var(--primary-dark) 0%,var(--primary) 55%,#1da870 100%);display:flex;align-items:center;justify-content:center;padding:2rem}
+.login-card{background:#fff;border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);width:100%;max-width:480px;padding:2.5rem}
+.login-logo{font-size:2.8rem;color:var(--primary)}
+.role-tab-btn{border:2px solid var(--border);border-radius:var(--radius-sm);background:#fff;color:var(--text-mid);padding:.55rem 0;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .18s;width:100%;text-align:center}
+.role-tab-btn:hover{border-color:var(--primary);color:var(--primary)}
+.role-tab-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.role-tab-btn i{display:block;font-size:1.5rem;margin-bottom:3px}
+
+/* ---- Landing ---- */
+.landing-hero{background:linear-gradient(135deg,var(--primary-dark) 0%,var(--primary) 60%,#2ec8a0 100%);color:#fff;border-radius:var(--radius-lg);padding:4.5rem 3rem;position:relative;overflow:hidden}
+.landing-hero::after{content:'';position:absolute;bottom:-50px;right:-50px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.06)}
+.service-card{border-radius:var(--radius-md);padding:1.5rem 1rem;text-align:center;border:1px solid var(--border);transition:box-shadow .2s,transform .2s;background:#fff}
+.service-card:hover{box-shadow:var(--shadow-md);transform:translateY(-3px)}
+.service-icon{font-size:2.4rem;margin-bottom:.6rem}
+
+/* ---- Timeline ---- */
+.timeline{position:relative;padding-left:2.2rem}
+.timeline::before{content:'';position:absolute;left:.65rem;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--primary),var(--accent))}
+.timeline-item{position:relative;margin-bottom:1.6rem}
+.timeline-dot{position:absolute;left:-1.85rem;top:.3rem;width:14px;height:14px;border-radius:50%;background:var(--primary);border:2px solid #fff;box-shadow:0 0 0 3px var(--primary-light)}
+.timeline-year{font-size:.76rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.8px}
+
+/* ---- Now serving ---- */
+.now-serving-display{font-size:4.5rem;font-weight:900;color:var(--primary);letter-spacing:-2px}
+
+/* ---- Medicine autocomplete ---- */
+.autocomplete-wrap{position:relative}
+.medicine-suggestions{position:absolute;z-index:1000;background:#fff;border:1.5px solid var(--primary);border-top:none;border-radius:0 0 var(--radius-sm) var(--radius-sm);max-height:200px;overflow-y:auto;width:100%;box-shadow:var(--shadow-md)}
+.medicine-suggestions .sugg-item{padding:.45rem .85rem;cursor:pointer;font-size:.88rem;border-bottom:1px solid var(--border);transition:background .12s;display:flex;align-items:center;gap:.5rem}
+.medicine-suggestions .sugg-item:hover{background:var(--primary-light)}
+.sugg-item .sugg-name{font-weight:600;color:var(--primary-dark)}
+.sugg-item .sugg-meta{font-size:.76rem;color:var(--text-light)}
+
+/* ---- Pop-ups (emergency / reminder) ---- */
+.clinic-popup-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.clinic-popup{background:#fff;border-radius:var(--radius-lg);padding:2.2rem 2rem;max-width:420px;width:92%;box-shadow:var(--shadow-lg);text-align:center;animation:slideUp .25s}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+.clinic-popup.emergency-popup{border-top:6px solid var(--danger)}
+.clinic-popup.reminder-popup{border-top:6px solid var(--danger)}
+.clinic-popup-icon{font-size:3.2rem;margin-bottom:.75rem}
+
+/* ---- Section heading ---- */
+.section-title{font-size:1rem;font-weight:700;color:var(--primary-dark);display:flex;align-items:center;gap:.4rem;margin-bottom:.85rem}
+
+/* ---- History table in doctor view ---- */
+.history-pill{display:inline-block;background:var(--primary-light);color:var(--primary-dark);border-radius:20px;padding:.15rem .65rem;font-size:.75rem;font-weight:600}
+
+/* ---- Doctor arrived badge ---- */
+.doctor-arrived-badge{background:var(--success-light);border:1.5px solid var(--accent);border-radius:var(--radius-sm);padding:.5rem 1rem;font-size:.85rem;color:#1a5c36;display:inline-flex;align-items:center;gap:.4rem}
+
+/* ---- Scrollbar ---- */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#f1f1f1}
+::-webkit-scrollbar-thumb{background:var(--primary);border-radius:3px}
+
+/* ---- Responsive ---- */
+@media(max-width:768px){
+  .landing-hero{padding:2.5rem 1.25rem}
+  .login-card{padding:1.75rem 1.25rem}
+  .now-serving-display{font-size:3rem}
+}

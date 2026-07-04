@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Book Token{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card p-4">
+      <h4 class="mb-3">
+        <i class="bi bi-ticket-perforated"></i>
+        Book Your Token
+      </h4>
+
+      <form method="POST">
+
+        <!-- Doctor Selection -->
+        <div class="mb-3">
+          <label class="form-label">Select Doctor</label>
+
+          <select name="doctor_id" class="form-select" required>
+            <option value="">-- Choose a Doctor --</option>
+
+            {% for doctor in doctors %}
+            <option value="{{ doctor.id }}">
+              Dr. {{ doctor.name }}
+              {% if doctor.specialization %}
+                - {{ doctor.specialization }}
+              {% endif %}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Symptoms -->
+        <div class="mb-3">
+          <label class="form-label">
+            Reason for Visit / Symptoms
+          </label>
+
+          <textarea
+            name="symptom"
+            class="form-control"
+            rows="3"
+            placeholder="e.g. fever, headache since 2 days"
+            required
+          ></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">
+          Confirm Booking
+        </button>
+
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

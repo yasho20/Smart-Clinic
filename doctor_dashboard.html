@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard{% endblock %}
+{% block content %}
+
+<!-- Next patient reminder pop-up (red) -->
+<div id="reminderOverlay" class="clinic-popup-overlay" style="display:none">
+  <div class="clinic-popup reminder-popup">
+    <div class="clinic-popup-icon" style="color:var(--danger)">🔔</div>
+    <h5 class="fw-bold text-danger mb-2">Next Patient Ready</h5>
+    <p id="reminderMsg" class="text-muted mb-3" style="font-size:.9rem"></p>
+    <button class="btn btn-danger w-100" onclick="document.getElementById('reminderOverlay').style.display='none'">
+      Acknowledged
+    </button>
+  </div>
+</div>
+
+<!-- Header -->
+<div class="d-flex align-items-center gap-3 mb-4">
+  <div style="width:48px;height:48px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--primary)">
+    <i class="bi bi-clipboard2-pulse"></i>
+  </div>
+  <div>
+    <h4 class="mb-0 fw-bold">Dr. {{ current_user.name }}</h4>
+    <span class="text-muted" style="font-size:.85rem">Doctor Dashboard</span>
+  </div>
+</div>
+
+{% if serving %}
+<div class="alert alert-success d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <i class="bi bi-person-check-fill me-2"></i>
+    Currently serving: <strong>Token #{{ serving.token_number }}</strong>
+    — {{ serving.patient_name or (serving.patient.name if serving.patient else 'Patient') }}
+    {% if serving.symptom %}<span class="text-muted ms-2">· {{ serving.symptom }}</span>{% endif %}
+  </div>
+  <a href="{{ url_for('consultation', token_id=serving.id) }}" class="btn btn-sm btn-success flex-shrink-0 ms-3">
+    <i class="bi bi-pencil-square me-1"></i>Continue
+  </a>
+</div>
+{% else %}
+<a href="{{ url_for('call_next') }}" class="btn btn-primary mb-4">
+  <i class="bi bi-megaphone-fill me-2"></i>Call Next Patient
+</a>
+{% endif %}
+
+<div class="row g-4">
+  <!-- Queue (excludes currently-serving token) -->
+  <div class="col-md-5">
+    <div class="card h-100">
+      <div class="card-header-clinic"><i class="bi bi-list-ol me-2"></i>Waiting Queue</div>
+      <div class="p-3">
+        {% set waiting = queue | selectattr('status','equalto','waiting') | list %}
+        {% if waiting %}
+          {% for t in waiting %}
+          <div class="d-flex align-items-center justify-content-between p-2 mb-2 rounded
+            {% if t.is_emergency %}bg-danger bg-opacity-10{% else %}bg-light{% endif %}"
+            style="border:1px solid var(--border)">
+            <div>
+              <span class="fw-bold" style="color:var(--primary)">#{{ t.token_number }}</span>
+              <span class="ms-2" style="font-size:.88rem">{{ t.patient_name or (t.patient.name if t.patient else 'Patient') }}</span>
+              {% if t.is_emergency %}<span class="badge bg-danger ms-1">EMERG</span>{% endif %}
+            </div>
+            <small class="text-muted">{{ t.symptom[:20] if t.symptom else '—' }}</small>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted text-center py-3" style="font-size:.88rem">Queue is empty.</p>
+        {% endif %}
+
+        {% if serving %}
+        <div class="alert alert-info mt-3 mb-0 py-2" style="font-size:.83rem">
+          <i class="bi bi-info-circle me-1"></i>
+          Token #{{ serving.token_number }} is currently with you.
+          {% if waiting %}
+          There {{ 'is' if waiting|length == 1 else 'are' }}
+          <strong>{{ waiting|length }}</strong> patient{{ 's' if waiting|length != 1 else '' }} waiting.
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Patient history (visible to doctor for better consultation) -->
+  <div class="col-md-7">
+    <div class="card h-100">
+      <div class="card-header-clinic"><i class="bi bi-clock-history me-2"></i>Patient Visit History</div>
+      <div class="p-3">
+        {% if serving %}
+          {% set patient_history = serving.patient.tokens | selectattr('status','equalto','completed') | list if serving.patient else [] %}
+          {% if patient_history %}
+            <p class="text-muted mb-3" style="font-size:.82rem">
+              <i class="bi bi-person me-1"></i>
+              History for <strong>{{ serving.patient_name or serving.patient.name }}</strong>
+            </p>
+            <div style="max-height:320px;overflow-y:auto">
+              {% for h in patient_history[:8] %}
+              <div class="mb-3 p-2 rounded" style="border:1px solid var(--border);font-size:.85rem">
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="fw-semibold">Token #{{ h.token_number }}</span>
+                  <small class="text-muted">{{ h.completed_at.strftime('%d %b %Y') if h.completed_at else '' }}</small>
+                </div>
+                {% if h.prescription %}
+                  <div class="text-muted mb-1"><strong>Diagnosis:</strong> {{ h.prescription.diagnosis or '—' }}</div>
+                  <div class="text-muted"><strong>Medicines:</strong>
+                    {% for line in (h.prescription.medicines or '').splitlines()[:2] %}
+                      <span class="history-pill">{{ line.split('|')[0].strip() }}</span>
+                    {% endfor %}
+                  </div>
+                {% else %}
+                  <div class="text-muted">No prescription on record.</div>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-muted py-3 text-center" style="font-size:.88rem">
+              No previous visits for this patient.
+            </p>
+          {% endif %}
+        {% else %}
+          <p class="text-muted py-3 text-center" style="font-size:.88rem">
+            Call the next patient to see their history.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const socket = io();
+
+// Show reminder popup when next patient is about to be called
+socket.on('queue_update', data => {
+  const waiting = data.queue.filter(t => t.status === 'waiting');
+  {% if serving %}
+  if (waiting.length === 1) {
+    const next = waiting[0];
+    document.getElementById('reminderMsg').innerText =
+      `Token #${next.token_number} is next. There is 1 patient before your current consultation ends.`;
+    document.getElementById('reminderOverlay').style.display = 'flex';
+  }
+  {% endif %}
+});
+</script>
+{% endblock %}

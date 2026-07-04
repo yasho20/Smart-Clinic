@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Live Queue{% endblock %}
+{% block content %}
+
+<div class="d-flex align-items-center gap-2 mb-4">
+  <span style="width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block;animation:pulse 1.5s infinite"></span>
+  <h4 class="mb-0 fw-bold">Live Queue</h4>
+  <span class="badge" style="background:var(--primary-light);color:var(--primary-dark)" id="queueCount">Loading…</span>
+</div>
+
+<div class="mb-3">
+  <label class="form-label fw-semibold">Select Doctor Queue</label>
+  <select id="doctorFilter" class="form-select">
+    <option value="">All Doctors</option>
+    {% for d in doctors %}
+      <option value="{{ d.id }}">Dr. {{ d.name }}</option>
+    {% endfor %}
+  </select>
+</div>
+
+<div class="card p-4 mb-4 text-center" style="border-top:4px solid var(--primary)">
+  <small class="text-muted text-uppercase fw-semibold" style="letter-spacing:.8px">Now Serving</small>
+  <div id="nowServing" class="now-serving-display">--</div>
+  <small class="text-muted" style="font-size:.8rem">Token number</small>
+</div>
+
+<div class="card p-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="section-title mb-0"><i class="bi bi-list-ol"></i>Waiting List</div>
+    <small class="text-muted"><i class="bi bi-shield-lock-fill me-1"></i>Patient names are hidden for privacy</small>
+  </div>
+
+  <table class="table table-hover align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Token #</th>
+        <th>Doctor</th>
+        <th>Status</th>
+        <th>Priority</th>
+        <th>Est. Wait</th>
+      </tr>
+    </thead>
+    <tbody id="queueBody">
+      <tr><td colspan="5" class="text-center text-muted py-3">Loading queue…</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<style>
+@keyframes pulse {
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.5;transform:scale(1.4)}
+}
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const socket = io();
+
+function statusBadge(s) {
+  const m = {waiting:'secondary', serving:'success', completed:'dark', skipped:'warning'};
+  return `<span class="badge bg-${m[s] || 'secondary'}">${s}</span>`;
+}
+
+function renderQueue(queue) {
+  const body = document.getElementById('queueBody');
+
+  const waiting = queue.filter(t => t.status === 'waiting');
+  const serving = queue.find(t => t.status === 'serving');
+
+  document.getElementById('nowServing').innerText = serving ? '#' + serving.token_number : '--';
+
+  document.getElementById('queueCount').innerText =
+    waiting.length + ' waiting' + (serving ? ' · 1 serving' : '');
+
+  if (!waiting.length) {
+    body.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">No patients waiting right now.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = waiting.map((t, idx) => `
+    <tr class="queue-row ${t.is_emergency ? 'emergency' : ''}">
+      <td class="fw-bold">#${t.token_number}</td>
+
+      <td>
+        ${t.doctor_name ? 'Dr. ' + t.doctor_name : 'Unassigned'}
+      </td>
+
+      <td>${statusBadge(t.status)}</td>
+
+      <td>
+        ${t.is_emergency
+          ? '<span class="badge bg-danger">EMERGENCY</span>'
+          : '<span class="badge bg-light text-dark">Normal</span>'}
+      </td>
+
+      <td class="text-muted" style="font-size:.85rem">
+        ${idx === 0 ? 'Next up' : '~' + (idx * 10) + ' min'}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function loadQueue() {
+  const doctorId = document.getElementById('doctorFilter').value;
+  const url = doctorId ? `/api/queue?doctor_id=${doctorId}` : '/api/queue';
+
+  fetch(url)
+    .then(r => r.json())
+    .then(renderQueue);
+}
+
+document.getElementById('doctorFilter').addEventListener('change', loadQueue);
+
+socket.on('queue_update', () => loadQueue());
+socket.on('now_serving', () => loadQueue());
+
+loadQueue();
+setInterval(loadQueue, 15000);
+</script>
+{% endblock %}
